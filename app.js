@@ -138,7 +138,7 @@
             '<span class="fsize">' + formatSize(img.size) + '</span>' +
           '</div>' +
           linkRow('URL', url, 'url', idx) +
-          linkRow('Markdown', markdown, 'md', idx) +
+          linkRow('Markdown', markdown, 'markdown', idx) +
           linkRow('HTML', html, 'html', idx) +
         '</div>' +
       '</div>'
@@ -269,7 +269,7 @@
 
   [
     [copyAllUrlEl, 'url'],
-    [copyAllMdEl, 'md'],
+    [copyAllMdEl, 'markdown'],
     [copyAllHtmlEl, 'html'],
   ].forEach(([btn, type]) => {
     btn.addEventListener('click', () => {
