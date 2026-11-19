@@ -79,6 +79,12 @@
     return { url, markdown, html };
   }
 
+  // 卡片缩略图优先使用压缩缩略图（thumb），无缩略图时回退到原图（配合懒加载）
+  function thumbSrc(img) {
+    const rel = img.thumb || img.path;
+    return getBaseUrl() + encodePath(rel);
+  }
+
   /* ---------------- 筛选 ---------------- */
   function filteredImages() {
     const kw = searchText.trim().toLowerCase();
@@ -121,8 +127,8 @@
     const folderName = img.folder || '根目录';
     return (
       '<div class="card">' +
-        '<button class="thumb" data-action="preview" data-idx="' + idx + '" title="点击查看大图">' +
-          '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(img.name) +
+        '<button class="thumb" data-action="preview" data-idx="' + idx + '" title="点击查看原图">' +
+          '<img src="' + escapeHtml(thumbSrc(img)) + '" alt="' + escapeHtml(img.name) +
             '" loading="lazy" decoding="async" />' +
         '</button>' +
         '<div class="info">' +
@@ -152,33 +158,46 @@
   }
 
   /* ---------------- 复制 ---------------- */
+  // 复制文本到剪贴板。
+  // 关键：优先在「用户点击手势」的同步栈内执行 execCommand('copy')，
+  // 这是不依赖 HTTPS、兼容性最好的方式；仅当同步方式失败时才兜底
+  // 尝试 navigator.clipboard（要求 HTTPS 或 localhost）。
   function copyText(text) {
-    return new Promise((resolve) => {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(
-          () => resolve(true),
-          () => fallbackCopy(text, resolve)
-        );
-      } else {
-        fallbackCopy(text, resolve);
-      }
-    });
-  }
-
-  function fallbackCopy(text, done) {
     const ta = document.createElement('textarea');
     ta.value = text;
-    ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '2em';
+    ta.style.height = '2em';
+    ta.style.padding = '0';
+    ta.style.border = '0';
+    ta.style.outline = 'none';
     ta.style.opacity = '0';
     ta.style.pointerEvents = 'none';
+    ta.style.zIndex = '-1';
     document.body.appendChild(ta);
-    ta.focus();
+    ta.focus({ preventScroll: true });
     ta.select();
+    ta.setSelectionRange(0, text.length);
+
     let ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    try {
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
     document.body.removeChild(ta);
-    done(ok);
+
+    if (ok) return Promise.resolve(true);
+    // 同步方式失败时的最后兜底
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(
+        () => true,
+        () => false
+      );
+    }
+    return Promise.resolve(false);
   }
 
   function flashCopyButton(btn, ok) {

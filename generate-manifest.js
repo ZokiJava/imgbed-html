@@ -17,7 +17,7 @@ const IMAGE_EXT = new Set([
   '.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp',
   '.svg', '.ico', '.avif', '.tif', '.tiff',
 ]);
-const SKIP_DIRS = new Set(['node_modules', '.git', '.svn', '.hg', '.idea', 'dist', 'scripts']);
+const SKIP_DIRS = new Set(['node_modules', '.git', '.svn', '.hg', '.idea', 'dist', 'thumbs', 'scripts']);
 
 function walk(root, dir) {
   const result = [];
@@ -47,11 +47,21 @@ function walk(root, dir) {
   return result;
 }
 
-// 扫描 rootDir 下所有图片，返回按路径排序的清单数组
+// 扫描 rootDir 下所有图片，返回按路径排序的清单数组。
+// 若存在对应缩略图（thumbs/<原图去扩展名>.webp），会在每一项上附 thumb 字段。
 function scan(rootDir) {
-  return walk(rootDir, rootDir).sort((a, b) =>
+  const list = walk(rootDir, rootDir).sort((a, b) =>
     a.path.localeCompare(b.path, 'zh-Hans-CN', { numeric: true })
   );
+  for (const img of list) {
+    const dot = img.path.lastIndexOf('.');
+    const noExt = dot > -1 ? img.path.slice(0, dot) : img.path;
+    const thumbRel = 'thumbs/' + noExt + '.webp';
+    if (fs.existsSync(path.join(rootDir, thumbRel))) {
+      img.thumb = thumbRel;
+    }
+  }
+  return list;
 }
 
 // 把清单写入 outFile，返回图片数组

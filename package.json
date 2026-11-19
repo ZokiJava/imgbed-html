@@ -8,5 +8,8 @@
     "build": "node scripts/build.js",
     "start": "node serve.js",
     "dev": "node serve.js"
+  },
+  "dependencies": {
+    "sharp": "^0.33.5"
   }
 }

@@ -21,7 +21,7 @@ imgbed-html/
 ├── package.json            # npm 脚本（generate / build / start / dev）
 ├── generate-manifest.js    # Node.js 生成脚本（可当模块复用）
 ├── generate-manifest.ps1   # PowerShell 生成脚本（无 Node 时使用）
-├── scripts/build.js        # 构建脚本：产出可发布的 dist/，自动生成清单
+├── scripts/build.js        # 构建脚本：产出 dist/，自动生成清单 + 压缩缩略图
 ├── manifest.json           # 图片清单（自动生成，不入库）
 ├── .gitignore              # 忽略依赖/产物/清单
 ├── images/                 # 你的图片（可放任意子目录）
@@ -71,7 +71,7 @@ python -m http.server 8080
 2. 配置构建参数：
    - 构建命令：`npm run build`（等价于 `node scripts/build.js`）
    - 发布目录：`dist/`
-   - 本项目无第三方依赖，因此无需安装步骤
+   - 安装命令：`npm install`（生成缩略图需要 `sharp`，未安装时会自动跳过并降级）
 3. 之后只要 `git push`（新增/删除图片 = 往仓库增删图片文件），EdgeOne 就会**自动构建**，在 `dist/` 里重新生成 `manifest.json` 并发布——你**不需要手动运行任何生成脚本**；
 4. 绑定自定义域名，EdgeOne 会自动签发 HTTPS。
 
@@ -105,3 +105,9 @@ A：图片 URL 会按路径逐段做百分号编码，浏览器可正常访问�
 
 **Q：图片放在多级子目录可以吗？**
 A：可以，脚本会递归扫描全部子目录；页面还支持按文件夹筛选与文件名搜索。
+
+**Q：如何让页面更省流量（用缩略图代替原图预览）？**
+A：构建时（`npm run build`）会用 `sharp` 为每张图生成一张 `360px` 的 webp 压缩缩略图到 `dist/thumbs/`。页面卡片**只加载缩略图**（配合懒加载，滚动到才下载），大图预览和复制的三种链接仍指向**原图**，从而把首屏/浏览流量降到原图的数分之一。若未安装 `sharp`，构建会自动降级为懒加载原图，功能不受影响。
+
+**Q：本地预览能生成缩略图吗？**
+A：本地 `node serve.js` 为快速预览不生成缩略图（用原图+懒加载）。需要缩略图效果时执行 `npm run build` 后预览 `dist/`，或部署到线上（Git 自动构建会自动生成）。
