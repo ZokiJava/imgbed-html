@@ -1,4 +1,4 @@
-# 静态图床（腾讯云 EdgeOne）
+# 静态图床 by Kirinchew
 
 一个纯静态的图床网站：自动遍历 `index.html` 同目录及**所有子目录**中的图片，为每张图片生成三种格式的链接并支持**一键复制**：
 
@@ -7,6 +7,8 @@
 | 图床 URL | `https://你的域名/assets/1.jpg` |
 | Markdown | `![assets/1](https://你的域名/assets/1.jpg)` |
 | HTML | `<img src="https://你的域名/assets/1.jpg" alt="assets/1">` |
+
+****通过在本地修改文件，上传到git来实现图片的上传与删除****
 
 ## 目录结构
 
