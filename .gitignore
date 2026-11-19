@@ -1,0 +1,6 @@
+# 依赖 / 产物不入库
+node_modules/
+dist/
+
+# 图片清单由脚本/构建流程自动生成，不提交到仓库
+manifest.json

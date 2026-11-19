@@ -1,0 +1,12 @@
+{
+  "name": "imgbed-html",
+  "version": "1.0.0",
+  "private": true,
+  "description": "部署在腾讯云 EdgeOne 的静态图床：自动遍历所有图片并生成 图床URL / Markdown / HTML 链接",
+  "scripts": {
+    "generate": "node generate-manifest.js",
+    "build": "node scripts/build.js",
+    "start": "node serve.js",
+    "dev": "node serve.js"
+  }
+}
