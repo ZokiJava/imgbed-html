@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>静态图床 · 一键生成 URL / Markdown / HTML 链接</title>
+  <meta name="description" content="部署在腾讯云 EdgeOne 的静态图床：自动遍历网站根目录及全部子目录的图片，一键生成并复制图床 URL、Markdown 链接、HTML 链接。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E%F0%9F%96%BC%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🖼️</span>
+      <div>
+        <h1>静态图床</h1>
+        <p class="sub">EdgeOne · 一键复制 图床URL / Markdown / HTML</p>
+      </div>
+    </div>
+    <div class="stats" id="stats">正在加载图片清单…</div>
+  </header>
+
+  <section class="toolbar">
+    <input id="search" type="search" placeholder="搜索文件名、路径关键词…" autocomplete="off" />
+    <select id="folderFilter" title="按文件夹筛选">
+      <option value="">全部文件夹</option>
+    </select>
+    <span class="toolbar-spacer"></span>
+    <button id="copyAllUrl" class="btn" disabled>复制全部 URL</button>
+    <button id="copyAllMd" class="btn" disabled>复制全部 Markdown</button>
+    <button id="copyAllHtml" class="btn" disabled>复制全部 HTML</button>
+  </section>
+
+  <div id="errorBox" class="error-box" hidden></div>
+
+  <main>
+    <div id="gallery" class="gallery"></div>
+    <div id="empty" class="empty" hidden>
+      <p>😶 没有匹配的图片</p>
+      <p class="detail">换个关键词，或更换文件夹筛选试试。</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>自动遍历 <code>index.html</code> 同目录及所有子目录的图片，为每张图生成三种链接：图床 URL、Markdown、HTML。</p>
+    <p>新增/删除图片后，请重新运行 <code>node generate-manifest.js</code>（或 <code>generate-manifest.ps1</code>）刷新 <code>manifest.json</code>。</p>
+  </footer>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <button class="lb-btn lb-close" title="关闭 (Esc)">✕</button>
+    <button class="lb-btn lb-prev" title="上一张 (←)">‹</button>
+    <figure class="lb-figure">
+      <img id="lbImg" alt="" />
+      <figcaption id="lbCaption"></figcaption>
+    </figure>
+    <button class="lb-btn lb-next" title="下一张 (→)">›</button>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
